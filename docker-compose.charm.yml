@@ -1,0 +1,19 @@
+services:
+  cpabe-chain-charm:
+    build:
+      context: .
+      dockerfile: Dockerfile.charm
+    container_name: cpabe-dispatch-chain-charm
+    ports:
+      - "${APP_PORT:-1738}:1738"
+    environment:
+      APP_HOST: "0.0.0.0"
+      APP_PORT: "1738"
+      CPABE_BACKEND: "charm"
+      CHAIN_DIFFICULTY: "${CHAIN_DIFFICULTY:-2}"
+      AUTH_SECRET: "${AUTH_SECRET:-change-this-before-production}"
+    volumes:
+      - ./data:/app/data
+      - ./keys:/app/keys
+    restart: unless-stopped
+

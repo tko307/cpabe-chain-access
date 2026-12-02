@@ -1,6 +1,6 @@
 # 调度数据链上共享与 CP-ABE 访问控制
 
-要求：Windows 10/11、PowerShell、WSL2、Ubuntu-22.04。详细安装见 [docs/INSTALL_WSL.md](docs/INSTALL_WSL.md)。
+要求：Windows 10/11、PowerShell、WSL2、Ubuntu-22.04。详细安装见
 
 ```powershell
 wsl --install -d Ubuntu-22.04

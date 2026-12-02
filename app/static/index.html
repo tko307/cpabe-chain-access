@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>调度数据链上共享 CP-ABE 访问控制</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">信息安全综合实践 · 第 22 题</p>
+        <h1>调度数据链上共享与 CP-ABE 访问控制</h1>
+      </div>
+      <div class="status" id="health-status">连接中</div>
+    </header>
+
+    <main class="dashboard">
+      <section class="panel span-2">
+        <div class="panel-head">
+          <h2>属性密钥签发</h2>
+          <span class="muted" id="backend-name"></span>
+        </div>
+        <div class="form-grid">
+          <label>
+            用户标识
+            <input id="user-id" value="operator-east" />
+          </label>
+          <label>
+            策略表达式
+            <input id="key-policy" value='("department:dispatch" and "role:operator") or "role:auditor"' />
+          </label>
+        </div>
+        <fieldset class="attribute-picker">
+          <legend>选择用户属性</legend>
+          <div id="attribute-options" class="checkbox-grid"></div>
+        </fieldset>
+        <button class="primary" id="issue-keys">签发属性密钥</button>
+      </section>
+
+      <section class="panel span-2">
+        <div class="panel-head">
+          <h2>数据加密与上链</h2>
+          <span class="muted">明文不会写入链上</span>
+        </div>
+        <label>
+          调度数据明文
+          <textarea id="plaintext" rows="4">华东调度中心 2026-12-01 10:00 主变有功 128.4 MW</textarea>
+        </label>
+        <label>
+          访问策略
+          <input id="encrypt-policy" value='("department:dispatch" and "role:operator" and "clearance:level3") or "role:auditor"' />
+        </label>
+        <label>
+          元数据 JSON
+          <input id="metadata" value='{"source":"SCADA","data_class":"dispatch"}' />
+        </label>
+        <button class="primary" id="encrypt">加密并写入链上</button>
+      </section>
+
+      <section class="panel span-3">
+        <div class="panel-head">
+          <h2>链上记录</h2>
+          <button class="ghost" id="verify-chain">校验链完整性</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>序号</th>
+                <th>记录 ID</th>
+                <th>策略</th>
+                <th>区块哈希</th>
+              </tr>
+            </thead>
+            <tbody id="records-body"></tbody>
+          </table>
+        </div>
+        <div class="notice" id="chain-notice"></div>
+      </section>
+
+      <section class="panel span-2">
+        <div class="panel-head">
+          <h2>解密验证</h2>
+          <span class="muted">必须同时满足属性策略与链完整性</span>
+        </div>
+        <div class="form-grid">
+          <label>
+            记录 ID
+            <select id="decrypt-record"></select>
+          </label>
+          <label>
+            用户标识
+            <input id="decrypt-user" value="operator-east" />
+          </label>
+        </div>
+        <button class="primary" id="decrypt">尝试解密</button>
+        <pre class="result" id="decrypt-result">尚未解密</pre>
+      </section>
+
+      <section class="panel span-3">
+        <div class="panel-head">
+          <h2>策略校验与攻击测试</h2>
+          <span class="muted">验证策略组合、属性伪造和链篡改检测</span>
+        </div>
+        <div class="form-grid">
+          <label>
+            待校验策略
+            <input id="validate-policy" value='threshold(2, "role:operator", "role:auditor", "clearance:level3")' />
+          </label>
+          <label>
+            模拟属性
+            <input id="validate-attrs" value="role:operator, clearance:level3" />
+          </label>
+        </div>
+        <button class="secondary" id="validate-policy-btn">校验策略</button>
+        <pre class="result" id="validate-result"></pre>
+        <div class="button-row">
+          <button class="secondary" id="attack-all">运行全部攻击测试</button>
+          <button class="secondary" id="attack-bypass">策略绕过</button>
+          <button class="secondary" id="attack-forgery">属性伪造</button>
+          <button class="secondary" id="attack-tamper">链篡改</button>
+        </div>
+        <pre class="result" id="attack-result"></pre>
+      </section>
+    </main>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>
+
